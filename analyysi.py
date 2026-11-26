@@ -32,6 +32,8 @@ RAHASTOT = {
     "EUNH.DE": "€-valtionlainat",
 }
 RISKITON = "XEON.DE"  # Xtrackers EUR Overnight Rate Swap: seuraa €STR-korkoa
+# Osake–korkosalkku: 60 % MSCI World, 40 % valtionlainat, tasapainotus kuukausittain.
+SALKKU = {"EUNL.DE": 0.6, "EUNH.DE": 0.4}
 VUOSIA = 5
 # Jakso on lukittu, jotta README:n luvut ja johtopäätökset pysyvät voimassa uusissakin ajoissa.
 LOPPUPAIVA = pd.Timestamp("2026-11-26")
@@ -195,6 +197,47 @@ def korrelaatiot(hinnat: pd.DataFrame, alku=None, loppu=None) -> pd.DataFrame:
     kk = viikko.rename(columns=RAHASTOT).corr()
     kk.index.name = kk.columns.name = None
     return kk
+
+
+def salkun_arvo(hinnat: pd.DataFrame) -> pd.Series:
+    """Osake–korkosalkun arvo (alussa 1). Painot palautetaan tavoitteeseen kuukauden
+    vaihteessa, eli ennen kunkin kuukauden ensimmäisen kaupankäyntipäivän tuottoa."""
+    painot = np.array(list(SALKKU.values()))
+    tuotot = hinnat[list(SALKKU)].pct_change().iloc[1:]
+    osat, arvot, kuukausi = painot.copy(), [1.0], None
+    for paiva, r in zip(tuotot.index, tuotot.to_numpy()):
+        if kuukausi is not None and paiva.month != kuukausi:
+            osat = painot * osat.sum()
+        kuukausi = paiva.month
+        osat = osat * (1 + r)
+        arvot.append(osat.sum())
+    return pd.Series(arvot, index=hinnat.index)
+
+
+def salkku_vertailu(hinnat: pd.DataFrame) -> pd.DataFrame:
+    """60/40-salkku verrattuna sen osiin: koko jakson tunnusluvut ja vuoden 2022 tuotto."""
+    vuodet = (hinnat.index[-1] - hinnat.index[0]).days / 365.25
+    sarjat = {"60/40-salkku": salkun_arvo(hinnat)} | {RAHASTOT[t]: hinnat[t] for t in SALKKU}
+    rivit = {}
+    for nimi, p in sarjat.items():
+        v22 = p.loc[alku_2022(hinnat):"2022-12-31"]
+        rivit[nimi] = {
+            "Vuosituotto (CAGR)": (p.iloc[-1] / p.iloc[0]) ** (1 / vuodet) - 1,
+            "Volatiliteetti": p.pct_change().std() * np.sqrt(KAUPPAPAIVIA),
+            "Suurin arvonlasku": suurin_arvonlasku(p)[0],
+            "Tuotto 2022": v22.iloc[-1] / v22.iloc[0] - 1,
+        }
+    return pd.DataFrame(rivit).T
+
+
+def tuotot_maailman_laskussa(hinnat: pd.DataFrame, tl: pd.DataFrame) -> pd.DataFrame:
+    """Rahastojen tuotot MSCI Worldin suurimman arvonlaskun aikana (huipusta pohjaan).
+    Jaksolla 2021–2026 lasku osuu kevääseen 2025 (19.2.–9.4.2025)."""
+    rivi = tl.loc[RAHASTOT["EUNL.DE"]]
+    huippu, pohja = pd.Timestamp(rivi["Huippu"]), pd.Timestamp(rivi["Pohja"])
+    tuotto = hinnat.loc[pohja, list(RAHASTOT)] / hinnat.loc[huippu, list(RAHASTOT)] - 1
+    tuotto = tuotto.rename(index=RAHASTOT).rename_axis(None)
+    return tuotto.to_frame(f"Tuotto {huippu:%d.%m.%Y}–{pohja:%d.%m.%Y}")
 
 
 # --- 3. Kuvaajat ---------------------------------------------------------------
@@ -374,12 +417,16 @@ def main():
     v22 = vuosi_2022(hinnat)
     kk_koko = korrelaatiot(hinnat)
     kk_2022 = korrelaatiot(hinnat, alku_2022(hinnat), "2022-12-31")
+    salkku = salkku_vertailu(hinnat)
+    lasku = tuotot_maailman_laskussa(hinnat, tl)
 
     tl.to_csv(TULOKSET / "tunnusluvut.csv")
     vt.to_csv(TULOKSET / "vuosituotot.csv")
     v22.to_csv(TULOKSET / "vuosi_2022.csv")
     kk_koko.to_csv(TULOKSET / "korrelaatiot.csv")
     kk_2022.to_csv(TULOKSET / "korrelaatiot_2022.csv")
+    salkku.to_csv(TULOKSET / "salkku_60_40.csv")
+    lasku.to_csv(TULOKSET / "maailman_suurin_lasku.csv")
 
     tyyli()
     for k in KIELET.values():
@@ -403,6 +450,9 @@ def main():
         "Vuosi 2022:\n" + v22.map("{:.1%}".format).to_string(),
         "Korrelaatiot (koko jakso):\n" + kk_koko.round(2).to_string(),
         "Korrelaatiot (2022):\n" + kk_2022.round(2).to_string(),
+        "60/40-salkku (60 % MSCI World, 40 % valtionlainat, tasapainotus kuukausittain):\n"
+        + salkku.map("{:.1%}".format).to_string(),
+        "Tuotot MSCI Worldin suurimman arvonlaskun aikana:\n" + lasku.map("{:.1%}".format).to_string(),
     ]
     teksti = osat[0] + "\n" + " \n\n".join(osat[1:]) + "\n"
     print(teksti, end="")

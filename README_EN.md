@@ -153,8 +153,8 @@ When choosing a specific fund, it is also worth looking at
 - who manages the fund and on what principles it picks its investments
 - how the fund takes sustainability into account, if that matters to the investor.
 
-*The 60/40 portfolio figures and the spring 2025 returns were calculated separately from
-`data/hinnat.csv`. The other figures are in `tulokset/*.csv`.*
+*The 60/40 portfolio figures are in `tulokset/salkku_60_40.csv` and the spring 2025 returns
+in `tulokset/maailman_suurin_lasku.csv`. The script calculates every figure in this README.*
 
 ## Limitations
 

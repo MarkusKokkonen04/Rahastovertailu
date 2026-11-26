@@ -149,8 +149,8 @@ kulujen jälkeen. Yksittäistä rahastoa valittaessa kannattaa lisäksi katsoa
 - kuka rahastoa hoitaa ja millä periaatteilla se valitsee sijoituksensa
 - miten rahasto huomioi vastuullisuuden, jos se on sijoittajalle tärkeää.
 
-*60/40-salkun luvut ja kevään 2025 jakson tuotot on laskettu erikseen tiedostosta
-`data/hinnat.csv`. Muut luvut ovat tiedostoissa `tulokset/*.csv`.*
+*60/40-salkun luvut ovat tiedostossa `tulokset/salkku_60_40.csv` ja kevään 2025 tuotot
+tiedostossa `tulokset/maailman_suurin_lasku.csv`. Skripti laskee kaikki README:n luvut.*
 
 ## Rajoitukset
 

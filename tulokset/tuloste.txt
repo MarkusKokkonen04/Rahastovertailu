@@ -40,4 +40,18 @@ Maailma (MSCI World)                      1.00           0.98                   
 USA (S&P 500)                             0.98           1.00                    0.64                      0.37             0.32
 Eurooppa (MSCI Europe)                    0.77           0.64                    1.00                      0.50             0.20
 Kehittyvät (MSCI EM IMI)                  0.47           0.37                    0.50                      1.00            -0.00
-€-valtionlainat                           0.32           0.32                    0.20                     -0.00             1.00
+€-valtionlainat                           0.32           0.32                    0.20                     -0.00             1.00 
+
+60/40-salkku (60 % MSCI World, 40 % valtionlainat, tasapainotus kuukausittain):
+                     Vuosituotto (CAGR) Volatiliteetti Suurin arvonlasku Tuotto 2022
+60/40-salkku                       5.2%           9.2%            -15.8%      -15.3%
+Maailma (MSCI World)              10.5%          14.4%            -21.7%      -13.6%
+€-valtionlainat                   -2.8%           6.4%            -20.9%      -18.3% 
+
+Tuotot MSCI Worldin suurimman arvonlaskun aikana:
+                         Tuotto 19.02.2025–09.04.2025
+Maailma (MSCI World)                           -21.7%
+USA (S&P 500)                                  -23.3%
+Eurooppa (MSCI Europe)                         -14.6%
+Kehittyvät (MSCI EM IMI)                       -18.5%
+€-valtionlainat                                 -0.4%
