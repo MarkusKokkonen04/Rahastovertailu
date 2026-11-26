@@ -3,7 +3,8 @@ Rahastojen riski–tuotto-vertailu: viisi euromääräistä UCITS-ETF:ää viide
 (26.11.2021–26.11.2026, jakso lukittu vakioilla ALKUPAIVA ja LOPPUPAIVA).
 
 Ajo:   .venv\\Scripts\\python analyysi.py
-Tulos: data/hinnat.csv, tulokset/*.csv, tulokset/tuloste.txt, kuvat/*.png
+Tulos: data/hinnat.csv, tulokset/*.csv, tulokset/tuloste.txt, kuvat/*.png (suomeksi)
+       ja kuvat/en/*.png (englanniksi)
 
 Kaikki rahastot on listattu Xetrassa euroissa, joten valuutta ja kaupankäyntipäivät
 ovat samat. Hinnat ovat osinko-oikaistuja (auto_adjust=True), eli jakavien rahastojen
@@ -39,6 +40,53 @@ KAUPPAPAIVIA = 252
 
 JUURI = Path(__file__).parent
 DATA, TULOKSET, KUVAT = JUURI / "data", JUURI / "tulokset", JUURI / "kuvat"
+
+# Kuvaajien tekstit kielittäin. Suomenkieliset kuvat tallennetaan kansioon kuvat/,
+# englanninkieliset kansioon kuvat/en/ (README_EN.md).
+KIELET = {
+    "fi": {
+        "kansio": KUVAT,
+        "rahastot": RAHASTOT,
+        "pvm": "%d.%m.%Y",
+        "korot_2022": "2022: korot nousevat",
+        "kasvu_otsikko": "100 euron sijoituksen kasvu",
+        "kasvu_y": "Arvo (€, osingot uudelleensijoitettu)",
+        "loppuarvo": "{nimi}  {arvo:.0f} €",
+        "paras_suora": "Paras Sharpe-suora:\n{nimi}",
+        "riskiton": "Riskitön €STR {rf:.1%}",
+        "riski_x": "Riski: volatiliteetti (vuositasolla)",
+        "riski_y": "Tuotto: vuosituotto (CAGR)",
+        "riski_otsikko": "Riski vs. tuotto {a}–{l}",
+        "korr_otsikko": "Korrelaatiot, viikkotuotot – {jakso}",
+        "koko_jakso": "Koko jakso",
+        "vuosi_2022": "Vuosi 2022",
+        "arvonlasku_otsikko": "Arvonlasku edellisestä huipusta (drawdown)",
+    },
+    "en": {
+        "kansio": KUVAT / "en",
+        "rahastot": {
+            "EUNL.DE": "World (MSCI World)",
+            "SXR8.DE": "US (S&P 500)",
+            "IQQY.DE": "Europe (MSCI Europe)",
+            "IS3N.DE": "Emerging (MSCI EM IMI)",
+            "EUNH.DE": "€ government bonds",
+        },
+        "pvm": "%d %b %Y",
+        "korot_2022": "2022: rates rising",
+        "kasvu_otsikko": "Growth of a €100 investment",
+        "kasvu_y": "Value (€, dividends reinvested)",
+        "loppuarvo": "{nimi}  €{arvo:.0f}",
+        "paras_suora": "Best Sharpe line:\n{nimi}",
+        "riskiton": "Risk-free €STR {rf:.1%}",
+        "riski_x": "Risk: volatility (annualised)",
+        "riski_y": "Return: annual return (CAGR)",
+        "riski_otsikko": "Risk vs. return {a} – {l}",
+        "korr_otsikko": "Correlations of weekly returns – {jakso}",
+        "koko_jakso": "Full period",
+        "vuosi_2022": "2022",
+        "arvonlasku_otsikko": "Decline from previous peak (drawdown)",
+    },
+}
 
 # Värit kiinteässä järjestyksessä (sama rahasto = sama väri kaikissa kuvissa).
 VARIT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
@@ -162,38 +210,41 @@ def tyyli():
     })
 
 
-def kuva_kasvu(hinnat: pd.DataFrame):
+def kuva_kasvu(hinnat: pd.DataFrame, k: dict):
+    nimet = k["rahastot"]
     sata = hinnat[list(RAHASTOT)] / hinnat[list(RAHASTOT)].iloc[0] * 100
     fig, ax = plt.subplots(figsize=(11, 6))
     ax.axvspan(pd.Timestamp("2022-01-01"), pd.Timestamp("2022-12-31"), color="#f0efec", zorder=0)
-    ax.text(pd.Timestamp("2022-07-01"), 0.98, "2022: korot nousevat", transform=ax.get_xaxis_transform(),
+    ax.text(pd.Timestamp("2022-07-01"), 0.98, k["korot_2022"], transform=ax.get_xaxis_transform(),
             ha="center", va="top", color=TEKSTI2, fontsize=9)
     ax.axhline(100, color=TEKSTI2, linewidth=0.8, linestyle=(0, (3, 3)))
     loput = []
-    for (t, nimi), vari in zip(RAHASTOT.items(), VARIT):
-        ax.plot(sata.index, sata[t], color=vari, linewidth=2, label=nimi)
-        loput.append([sata[t].iloc[-1], nimi, vari])
+    for t, vari in zip(RAHASTOT, VARIT):
+        ax.plot(sata.index, sata[t], color=vari, linewidth=2, label=nimet[t])
+        loput.append([sata[t].iloc[-1], t, vari])
     # Suorat nimikkeet viivojen päähän; työnnetään erilleen jos ovat päällekkäin.
     loput.sort()
     vali = (sata.max().max() - sata.min().min()) * 0.045
     for i in range(1, len(loput)):
         loput[i][0] = max(loput[i][0], loput[i - 1][0] + vali)
-    for y, nimi, vari in loput:
-        arvo = sata[[k for k, v in RAHASTOT.items() if v == nimi][0]].iloc[-1]
-        ax.annotate(f"{nimi}  {arvo:.0f} €", xy=(sata.index[-1], y), xytext=(8, 0),
-                    textcoords="offset points", va="center", color=TEKSTI, fontsize=9)
+    for y, t, vari in loput:
+        arvo = sata[t].iloc[-1]
+        ax.annotate(k["loppuarvo"].format(nimi=nimet[t], arvo=arvo), xy=(sata.index[-1], y),
+                    xytext=(8, 0), textcoords="offset points", va="center", color=TEKSTI, fontsize=9)
         ax.plot([sata.index[-1]], [arvo], marker="o", markersize=5, color=vari)
-    ax.set_title("100 euron sijoituksen kasvu")
+    ax.set_title(k["kasvu_otsikko"])
     ax.set_xlabel("")
-    ax.set_ylabel("Arvo (€, osingot uudelleensijoitettu)")
+    ax.set_ylabel(k["kasvu_y"])
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=5, frameon=False, fontsize=9)
     ax.set_xlim(sata.index[0], sata.index[-1])
     fig.subplots_adjust(right=0.76, bottom=0.14)
-    fig.savefig(KUVAT / "1_kasvu_100e.png", dpi=150)
+    fig.savefig(k["kansio"] / "1_kasvu_100e.png", dpi=150)
     plt.close(fig)
 
 
-def kuva_riski_tuotto(tl: pd.DataFrame):
+def kuva_riski_tuotto(tl: pd.DataFrame, k: dict):
+    # Rivit nimetään kuvan kielellä; attrs (riskitön korko, jakso) säilyy rename-kutsussa.
+    tl = tl.rename(index=dict(zip(tl.index, tl["Ticker"].map(k["rahastot"]))))
     fig, ax = plt.subplots(figsize=(9, 6))
     ax.grid(True, axis="both")
     rf = tl.attrs["rf_vuosi"]
@@ -202,10 +253,10 @@ def kuva_riski_tuotto(tl: pd.DataFrame):
     xmax = tl["Volatiliteetti"].max() * 1.15
     kulma = (tl.loc[paras, "Vuosituotto (CAGR)"] - rf) / tl.loc[paras, "Volatiliteetti"]
     ax.plot([0, xmax], [rf, rf + kulma * xmax], color=TEKSTI2, linewidth=1, linestyle=(0, (4, 3)))
-    ax.text(xmax * 0.98, rf + kulma * xmax * 0.98, f"Paras Sharpe-suora:\n{paras}", ha="right",
+    ax.text(xmax * 0.98, rf + kulma * xmax * 0.98, k["paras_suora"].format(nimi=paras), ha="right",
             va="bottom", color=TEKSTI2, fontsize=8)
     ax.scatter([0], [rf], s=60, color=TEKSTI2, edgecolor=PINTA, linewidth=2, zorder=3)
-    ax.annotate(f"Riskitön €STR {rf:.1%}", (0, rf), xytext=(8, -12), textcoords="offset points",
+    ax.annotate(k["riskiton"].format(rf=rf), (0, rf), xytext=(8, -12), textcoords="offset points",
                 fontsize=9, color=TEKSTI2)
     koko = 140
     for (_, rivi), vari in zip(tl.iterrows(), VARIT):
@@ -215,14 +266,14 @@ def kuva_riski_tuotto(tl: pd.DataFrame):
         akseli.set_major_locator(mtick.MultipleLocator(0.02))
         akseli.set_major_formatter(mtick.PercentFormatter(1, decimals=0))
     ax.set_xlim(0, xmax)
-    ax.set_xlabel("Riski: volatiliteetti (vuositasolla)")
-    ax.set_ylabel("Tuotto: vuosituotto (CAGR)")
+    ax.set_xlabel(k["riski_x"])
+    ax.set_ylabel(k["riski_y"])
     a, l = tl.attrs["jakso"]
-    ax.set_title(f"Riski vs. tuotto {a:%d.%m.%Y}–{l:%d.%m.%Y}")
+    ax.set_title(k["riski_otsikko"].format(a=a.strftime(k["pvm"]), l=l.strftime(k["pvm"])))
     fig.tight_layout()
     ax.set_ylim(ax.get_ylim())  # lukitaan akselit ennen nimikkeiden mittaamista
     sijoita_nimikkeet(fig, ax, tl, koko)
-    fig.savefig(KUVAT / "2_riski_tuotto.png", dpi=150)
+    fig.savefig(k["kansio"] / "2_riski_tuotto.png", dpi=150)
     plt.close(fig)
 
 
@@ -274,35 +325,37 @@ def sijoita_nimikkeet(fig, ax, tl: pd.DataFrame, koko: float):
         nimikkeet.append(paras_bb)
 
 
-def kuva_korrelaatio(koko: pd.DataFrame, v2022: pd.DataFrame):
+def kuva_korrelaatio(koko: pd.DataFrame, v2022: pd.DataFrame, k: dict):
     cmap = sns.blend_palette(["#2a78d6", "#f0efec", "#e34948"], as_cmap=True)  # sininen–harmaa–punainen
+    nimeksi = {RAHASTOT[t]: k["rahastot"][t] for t in RAHASTOT}
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    for ax, kk, otsikko in [(axes[0], koko, "Koko jakso"), (axes[1], v2022, "Vuosi 2022")]:
+    for ax, kk, otsikko in [(axes[0], koko, k["koko_jakso"]), (axes[1], v2022, k["vuosi_2022"])]:
+        kk = kk.rename(index=nimeksi, columns=nimeksi)
         maski = np.triu(np.ones_like(kk, dtype=bool), k=1)
         sns.heatmap(kk, mask=maski, annot=True, fmt=".2f", cmap=cmap, vmin=-1, vmax=1, center=0,
                     square=True, linewidths=2, linecolor=PINTA, cbar=False, ax=ax,
                     annot_kws={"color": TEKSTI, "fontsize": 10})
-        ax.set_title(f"Korrelaatiot, viikkotuotot – {otsikko}")
+        ax.set_title(k["korr_otsikko"].format(jakso=otsikko))
         ax.tick_params(axis="x", rotation=30)
         ax.grid(False)
         plt.setp(ax.get_xticklabels(), ha="right")
     fig.tight_layout()
-    fig.savefig(KUVAT / "3_korrelaatiot.png", dpi=150)
+    fig.savefig(k["kansio"] / "3_korrelaatiot.png", dpi=150)
     plt.close(fig)
 
 
-def kuva_arvonlasku(hinnat: pd.DataFrame):
+def kuva_arvonlasku(hinnat: pd.DataFrame, k: dict):
     """Lisäkuva: kuinka syvällä edellisestä huipusta kukin rahasto on ollut."""
     fig, ax = plt.subplots(figsize=(11, 4.5))
-    for (t, nimi), vari in zip(RAHASTOT.items(), VARIT):
+    for t, vari in zip(RAHASTOT, VARIT):
         p = hinnat[t]
-        ax.plot(p.index, p / p.cummax() - 1, color=vari, linewidth=2, label=nimi)
+        ax.plot(p.index, p / p.cummax() - 1, color=vari, linewidth=2, label=k["rahastot"][t])
     ax.yaxis.set_major_formatter(mtick.PercentFormatter(1, decimals=0))
-    ax.set_title("Arvonlasku edellisestä huipusta (drawdown)")
+    ax.set_title(k["arvonlasku_otsikko"])
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=5, frameon=False, fontsize=9)
     ax.set_xlim(hinnat.index[0], hinnat.index[-1])
     fig.tight_layout()
-    fig.savefig(KUVAT / "4_arvonlasku.png", dpi=150)
+    fig.savefig(k["kansio"] / "4_arvonlasku.png", dpi=150)
     plt.close(fig)
 
 
@@ -312,7 +365,8 @@ def main():
     import sys
     sys.stdout.reconfigure(encoding="utf-8")
     TULOKSET.mkdir(exist_ok=True)
-    KUVAT.mkdir(exist_ok=True)
+    for k in KIELET.values():
+        k["kansio"].mkdir(parents=True, exist_ok=True)
     hinnat = hae_hinnat()
 
     tl = laske_tunnusluvut(hinnat)
@@ -328,10 +382,11 @@ def main():
     kk_2022.to_csv(TULOKSET / "korrelaatiot_2022.csv")
 
     tyyli()
-    kuva_kasvu(hinnat)
-    kuva_riski_tuotto(tl)
-    kuva_korrelaatio(kk_koko, kk_2022)
-    kuva_arvonlasku(hinnat)
+    for k in KIELET.values():
+        kuva_kasvu(hinnat, k)
+        kuva_riski_tuotto(tl, k)
+        kuva_korrelaatio(kk_koko, kk_2022, k)
+        kuva_arvonlasku(hinnat, k)
 
     pd.set_option("display.width", 200)
     a, l = tl.attrs["jakso"]

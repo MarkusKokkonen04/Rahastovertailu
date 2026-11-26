@@ -11,14 +11,14 @@ equity portfolio.
 *Markus Kokkonen, Accounting and Finance student, University of Vaasa ·
 [LinkedIn](https://www.linkedin.com/in/markus-kokkonen/)*
 
-![Growth of a €100 investment in five funds, 26 Nov 2021 – 26 Nov 2026](kuvat/1_kasvu_100e.png)
+![Growth of a €100 investment in five funds from 26 Nov 2021 to 26 Nov 2026](kuvat/en/1_kasvu_100e.png)
 
 The figures are based on closing prices from 26 Nov 2021 to 26 Nov 2026. The period is
 fixed in the script, so a new run gives the same figures. I compare return, risk,
 risk-adjusted return, drawdowns and correlations, and look at 2022 separately.
 
-The code, chart labels and output files are in Finnish. The folders are `kuvat/`
-(charts), `tulokset/` (results) and `data/` (prices).
+The code and output files are in Finnish. Charts are in `kuvat/` (English versions in
+`kuvat/en/`), results in `tulokset/` and prices in `data/`.
 
 ## Funds compared
 
@@ -58,7 +58,7 @@ euro investor actually gets, including the effect of exchange rates.
 | Emerging (MSCI EM IMI) | 38.7% | 6.8% | 17.6% | 0.33 | −21.3% | 7/2024 |
 | € government bonds | −13.0% | −2.8% | 6.4% | −0.74 | −20.9% | not yet |
 
-Period 26 Nov 2021 – 26 Nov 2026. Risk-free rate (€STR): 2.2% a year. All figures are in
+Period: 26 Nov 2021 to 26 Nov 2026. Risk-free rate (€STR): 2.2% a year. All figures are in
 `tulokset/*.csv` and `tulokset/tuloste.txt`.
 
 ### 2022
@@ -73,9 +73,9 @@ Period 26 Nov 2021 – 26 Nov 2026. Risk-free rate (€STR): 2.2% a year. All fi
 
 ### Charts
 
-![Risk vs. return](kuvat/2_riski_tuotto.png)
-![Correlations](kuvat/3_korrelaatiot.png)
-![Drawdowns](kuvat/4_arvonlasku.png)
+![Risk vs. return](kuvat/en/2_riski_tuotto.png)
+![Correlations](kuvat/en/3_korrelaatiot.png)
+![Drawdowns](kuvat/en/4_arvonlasku.png)
 
 ## Conclusions
 
@@ -87,9 +87,9 @@ Sharpe measures day-to-day swings, Calmar the deepest fall. The US fund's maximu
 (−23.3% in spring 2025) was the deepest in the comparison and Europe's (−19.3%) the
 shallowest.
 
-The differences (0.58–0.63) are small, though, compared with how uncertain a Sharpe ratio
-estimated from five years of data is, so the ranking should not be trusted too much. The
-ranking also changes from year to year. The US returned the most in 2023 and 2024, but in
+The differences (0.58–0.63) are small, though. A Sharpe ratio estimated from five years of
+data is uncertain enough that the ranking should not be trusted too much, and it also
+changes from year to year. The US returned the most in 2023 and 2024, but in
 2025 Europe returned 20.5% and the US only 4.7%. Only emerging markets (Sharpe 0.33) and
 government bonds (−0.74) were clearly behind the rest.
 
@@ -116,8 +116,8 @@ fall. In 2022 both fell, and their correlation increased (MSCI World and governm
 government bonds, rebalanced monthly) fell 15.3% in 2022, more than the equity fund alone
 (−13.6%).
 
-Spring 2025 was different. While MSCI World fell 21.7% between 19 Feb and 9 Apr 2025,
-government bonds fell only 0.4%. So bonds protected the portfolio when stocks were hit by
+In spring 2025 it went the other way: while MSCI World fell 21.7% between 19 Feb and
+9 Apr 2025, government bonds fell only 0.4%. So bonds protected the portfolio when stocks were hit by
 a growth or confidence shock, but not when the cause was inflation and rising rates,
 because those weigh on both stocks and bonds. Over the whole period the 60/40 portfolio's
 maximum drawdown was −15.8% (equities −21.7%) and its annual return 5.2% (equities 10.5%).
@@ -186,7 +186,7 @@ python3 -m venv .venv
 .venv/bin/python analyysi.py
 ```
 
-The script downloads prices for 26 Nov 2021 – 26 Nov 2026 from Yahoo Finance and saves
+The script downloads prices from 26 Nov 2021 to 26 Nov 2026 from Yahoo Finance and saves
 them to `data/hinnat.csv`, which is not under version control. Yahoo sometimes corrects
 historical data after the fact, which can change the figures in the far decimal places.
 The period can be changed with the `LOPPUPAIVA` constant in `analyysi.py`.
