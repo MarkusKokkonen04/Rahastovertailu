@@ -1,0 +1,43 @@
+Jakso 2021-11-26 – 2026-11-26, riskitön korko (€STR) 2.22%/v
+
+                         Kokonaistuotto Vuosituotto (CAGR) Volatiliteetti Sharpe Sortino Suurin arvonlasku      Huippu       Pohja    Palautui Calmar
+Rahasto                                                                                                                                              
+Maailma (MSCI World)              64.9%              10.5%          14.4%   0.61    0.85            -21.7%  2025-02-19  2025-04-09  2025-10-03   0.48
+USA (S&P 500)                     71.9%              11.4%          15.4%   0.63    0.88            -23.3%  2025-02-19  2025-04-09  2025-10-27   0.49
+Eurooppa (MSCI Europe)            60.8%              10.0%          14.1%   0.58    0.82            -19.3%  2022-01-05  2022-09-29  2023-05-08   0.52
+Kehittyvät (MSCI EM IMI)          38.7%               6.8%          17.6%   0.33    0.47            -21.3%  2022-01-20  2022-10-28  2024-07-04   0.32
+€-valtionlainat                  -13.0%              -2.8%           6.4%  -0.74   -1.05            -20.9%  2021-12-13  2023-09-28    ei vielä  -0.13 
+
+Kalenterivuosien tuotot:
+           Maailma (MSCI World) USA (S&P 500) Eurooppa (MSCI Europe) Kehittyvät (MSCI EM IMI) €-valtionlainat Riskitön (€STR)
+Vuosi                                                                                                                        
+2021 (osa)                 3.9%          4.4%                   6.1%                     1.8%           -1.3%           -0.1%
+2022                     -13.6%        -14.3%                  -9.1%                   -13.8%          -18.3%           -0.0%
+2023                      20.1%         22.5%                  15.4%                     7.2%            6.8%            3.3%
+2024                      25.9%         32.3%                   8.3%                    13.9%            1.5%            3.8%
+2025                       7.9%          4.7%                  20.5%                    17.1%            0.8%            2.2%
+2026 (osa)                12.6%         13.2%                  10.7%                    10.6%           -1.4%            1.9% 
+
+Vuosi 2022:
+                         Tuotto 2022 Suurin lasku 2022 Volatiliteetti 2022
+Maailma (MSCI World)          -13.6%            -16.8%               17.9%
+USA (S&P 500)                 -14.3%            -17.1%               19.0%
+Eurooppa (MSCI Europe)         -9.1%            -19.3%               18.9%
+Kehittyvät (MSCI EM IMI)      -13.8%            -21.3%               18.6%
+€-valtionlainat               -18.3%            -18.5%                9.0% 
+
+Korrelaatiot (koko jakso):
+                          Maailma (MSCI World)  USA (S&P 500)  Eurooppa (MSCI Europe)  Kehittyvät (MSCI EM IMI)  €-valtionlainat
+Maailma (MSCI World)                      1.00           0.98                    0.76                      0.68             0.23
+USA (S&P 500)                             0.98           1.00                    0.63                      0.61             0.22
+Eurooppa (MSCI Europe)                    0.76           0.63                    1.00                      0.63             0.20
+Kehittyvät (MSCI EM IMI)                  0.68           0.61                    0.63                      1.00             0.11
+€-valtionlainat                           0.23           0.22                    0.20                      0.11             1.00 
+
+Korrelaatiot (2022):
+                          Maailma (MSCI World)  USA (S&P 500)  Eurooppa (MSCI Europe)  Kehittyvät (MSCI EM IMI)  €-valtionlainat
+Maailma (MSCI World)                      1.00           0.98                    0.77                      0.47             0.32
+USA (S&P 500)                             0.98           1.00                    0.64                      0.37             0.32
+Eurooppa (MSCI Europe)                    0.77           0.64                    1.00                      0.50             0.20
+Kehittyvät (MSCI EM IMI)                  0.47           0.37                    0.50                      1.00            -0.00
+€-valtionlainat                           0.32           0.32                    0.20                     -0.00             1.00
