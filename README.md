@@ -1,10 +1,15 @@
 # Rahastojen riski–tuotto-vertailu (5 v)
 
+[In English](README_EN.md)
+
 Vertailin viittä euromääräistä indeksirahastoa viiden vuoden ajalta. Osakerahastot
 tuottivat 7–11 % vuodessa, ja maailman, USA:n ja Euroopan osakkeet olivat riskiin
 suhteutettuna lähes tasaväkisiä (Sharpe 0,58–0,63). Euroalueen valtionlainat tuottivat
 −2,8 % vuodessa. Kun korot nousivat vuonna 2022, ne laskivat enemmän kuin yksikään
 osakerahasto eivätkä suojanneet osakesalkkua.
+
+*Markus Kokkonen, laskentatoimen ja rahoituksen opiskelija, Vaasan yliopisto ·
+[LinkedIn](https://www.linkedin.com/in/markus-kokkonen/)*
 
 ![100 euron sijoituksen kasvu viidessä rahastossa 26.11.2021–26.11.2026](kuvat/1_kasvu_100e.png)
 
@@ -137,7 +142,12 @@ kulujen jälkeen. Yksittäistä rahastoa valittaessa kannattaa lisäksi katsoa
 - kuluja, koska juoksevat kulut vähentävät tuottoa joka vuosi
 - miten rahasto on pärjännyt vertailuindeksiinsä nähden useilla eri jaksoilla, koska
   yksi alku- ja loppupäivä voi antaa väärän kuvan
-- kuka rahastoa hoitaa ja millä periaatteilla se valitsee sijoituksensa.
+- indeksirahastolla sitä, kuinka tarkasti sen tuotto seuraa indeksiä, koska ero
+  kertoo kulujen ja rahaston toteutuksen vaikutuksesta
+- rahaston kokoa ja ikää, koska pieni tai uusi rahasto voidaan lakkauttaa ja lyhyestä
+  historiasta on vaikea päätellä mitään
+- kuka rahastoa hoitaa ja millä periaatteilla se valitsee sijoituksensa
+- miten rahasto huomioi vastuullisuuden, jos se on sijoittajalle tärkeää.
 
 *60/40-salkun luvut ja kevään 2025 jakson tuotot on laskettu erikseen tiedostosta
 `data/hinnat.csv`. Muut luvut ovat tiedostoissa `tulokset/*.csv`.*
@@ -153,10 +163,22 @@ kulujen jälkeen. Yksittäistä rahastoa valittaessa kannattaa lisäksi katsoa
 
 ## Ajaminen
 
+Tarvitset Python 3.10:n tai uudemman.
+
+Windows (PowerShell tai komentokehote):
+
 ```bash
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python analyysi.py
+```
+
+macOS (Pääte):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python analyysi.py
 ```
 
 Skripti hakee hinnat jaksolta 26.11.2021–26.11.2026 Yahoo Financesta ja tallentaa ne
