@@ -18,7 +18,8 @@ fixed in the script, so a new run gives the same figures. I compare return, risk
 risk-adjusted return, drawdowns and correlations, and look at 2022 separately.
 
 The code and output files are in Finnish. Charts are in `kuvat/` (English versions in
-`kuvat/en/`), results in `tulokset/` and prices in `data/`.
+`kuvat/en/`) and results in `tulokset/`. Prices are saved to `data/` when the script is
+run (not included in the repository).
 
 ## Funds compared
 
