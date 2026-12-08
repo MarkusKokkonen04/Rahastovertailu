@@ -163,7 +163,7 @@ tiedostossa `tulokset/maailman_suurin_lasku.csv`. Skripti laskee kaikki README:n
 
 ## Ajaminen
 
-Tarvitset Python 3.10:n tai uudemman.
+Tarvitset Python 3.11:n tai uudemman.
 
 Windows (PowerShell tai komentokehote):
 
@@ -181,7 +181,12 @@ python3 -m venv .venv
 .venv/bin/python analyysi.py
 ```
 
-Skripti hakee hinnat jaksolta 26.11.2021–26.11.2026 Yahoo Financesta ja tallentaa ne
-tiedostoon `data/hinnat.csv`, jota ei ole versioitu. Yahoo korjaa joskus historiallista
-dataa jälkikäteen, jolloin luvut voivat muuttua kaukaisissa desimaaleissa. Jakson voi
-vaihtaa vakiolla `LOPPUPAIVA` tiedostossa `analyysi.py`.
+Ensimmäinen ajo hakee hinnat jaksolta 26.11.2021–26.11.2026 Yahoo Financesta ja tallentaa
+ne tiedostoon `data/hinnat_2021-11-26_2026-11-26.csv`, jota ei ole versioitu. Seuraavat ajot
+käyttävät tätä tiedostoa, joten luvut pysyvät samoina. Yahoo korjaa joskus historiallista
+dataa jälkikäteen. Jos haluat uusimman datan, poista tiedosto ja aja skripti uudelleen;
+luvut voivat silloin muuttua kaukaisissa desimaaleissa. Jakson voi vaihtaa vakiolla
+`LOPPUPAIVA` tiedostossa `analyysi.py`. Jakson pitää alkaa ennen vuotta 2022, koska
+vuotta 2022 tarkastellaan erikseen.
+
+Testit: `.venv\Scripts\python test_analyysi.py` (macOS: `.venv/bin/python test_analyysi.py`).

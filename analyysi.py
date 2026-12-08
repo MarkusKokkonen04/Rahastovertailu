@@ -3,7 +3,7 @@ Rahastojen riski–tuotto-vertailu: viisi euromääräistä UCITS-ETF:ää viide
 (26.11.2021–26.11.2026, jakso lukittu vakioilla ALKUPAIVA ja LOPPUPAIVA).
 
 Ajo:   .venv\\Scripts\\python analyysi.py
-Tulos: data/hinnat.csv, tulokset/*.csv, tulokset/tuloste.txt, kuvat/*.png (suomeksi)
+Tulos: data/hinnat_<alku>_<loppu>.csv, tulokset/*.csv, tulokset/tuloste.txt, kuvat/*.png (suomeksi)
        ja kuvat/en/*.png (englanniksi)
 
 Kaikki rahastot on listattu Xetrassa euroissa, joten valuutta ja kaupankäyntipäivät
@@ -50,18 +50,20 @@ KIELET = {
         "kansio": KUVAT,
         "rahastot": RAHASTOT,
         "pvm": "%d.%m.%Y",
+        "desimaali": ",",
+        "pros": "\u00a0%",  # suomessa välilyönti ennen %-merkkiä
         "korot_2022": "2022: korot nousevat",
         "kasvu_otsikko": "100 euron sijoituksen kasvu",
         "kasvu_y": "Arvo (€, osingot uudelleensijoitettu)",
         "loppuarvo": "{nimi}  {arvo:.0f} €",
         "paras_suora": "Paras Sharpe-suora:\n{nimi}",
-        "riskiton": "Riskitön €STR {rf:.1%}",
+        "riskiton": "Riskitön €STR {rf}",
         "riski_x": "Riski: volatiliteetti (vuositasolla)",
         "riski_y": "Tuotto: vuosituotto (CAGR)",
         "riski_otsikko": "Riski vs. tuotto {a}–{l}",
         "korr_otsikko": "Korrelaatiot, viikkotuotot – {jakso}",
-        "koko_jakso": "Koko jakso",
-        "vuosi_2022": "Vuosi 2022",
+        "koko_jakso": "koko jakso",
+        "vuosi_2022": "vuosi 2022",
         "arvonlasku_otsikko": "Arvonlasku edellisestä huipusta (drawdown)",
     },
     "en": {
@@ -74,17 +76,19 @@ KIELET = {
             "EUNH.DE": "€ government bonds",
         },
         "pvm": "%d %b %Y",
+        "desimaali": ".",
+        "pros": "%",
         "korot_2022": "2022: rates rising",
         "kasvu_otsikko": "Growth of a €100 investment",
         "kasvu_y": "Value (€, dividends reinvested)",
         "loppuarvo": "{nimi}  €{arvo:.0f}",
         "paras_suora": "Best Sharpe line:\n{nimi}",
-        "riskiton": "Risk-free €STR {rf:.1%}",
+        "riskiton": "Risk-free €STR {rf}",
         "riski_x": "Risk: volatility (annualised)",
         "riski_y": "Return: annual return (CAGR)",
         "riski_otsikko": "Risk vs. return {a} – {l}",
         "korr_otsikko": "Correlations of weekly returns – {jakso}",
-        "koko_jakso": "Full period",
+        "koko_jakso": "full period",
         "vuosi_2022": "2022",
         "arvonlasku_otsikko": "Decline from previous peak (drawdown)",
     },
@@ -98,7 +102,14 @@ PINTA, TEKSTI, TEKSTI2, RUUDUKKO = "#fcfcfb", "#0b0b0b", "#52514e", "#e6e5e0"
 # --- 1. Datan haku -------------------------------------------------------------
 
 def hae_hinnat() -> pd.DataFrame:
+    """Hinnat tallennetusta tiedostosta, jos sellainen on tälle jaksolle; muuten Yahoosta.
+    Uusi haku Yahoosta: poista tiedosto. Jakso on nimessä, ettei vaihdettu jakso lue vanhaa dataa."""
     tickerit = list(RAHASTOT) + [RISKITON]
+    tiedosto = DATA / f"hinnat_{ALKUPAIVA:%Y-%m-%d}_{LOPPUPAIVA:%Y-%m-%d}.csv"
+    if tiedosto.exists():
+        hinnat = pd.read_csv(tiedosto, index_col=0, parse_dates=True)
+        if list(hinnat.columns) == tickerit:
+            return hinnat
     # yfinancen end-päivä ei sisälly tulokseen, joten haetaan päivää pidemmälle.
     raaka = yf.download(tickerit, start=ALKUPAIVA, end=LOPPUPAIVA + pd.Timedelta(days=1),
                         auto_adjust=True, progress=False)
@@ -110,7 +121,7 @@ def hae_hinnat() -> pd.DataFrame:
     if hinnat.index[-1] < LOPPUPAIVA:
         print(f"Varoitus: data päättyy {hinnat.index[-1]:%d.%m.%Y}, ei {LOPPUPAIVA:%d.%m.%Y}.")
     DATA.mkdir(exist_ok=True)
-    hinnat.to_csv(DATA / "hinnat.csv")
+    hinnat.to_csv(tiedosto)
     return hinnat
 
 
@@ -242,14 +253,19 @@ def tuotot_maailman_laskussa(hinnat: pd.DataFrame, tl: pd.DataFrame) -> pd.DataF
 
 # --- 3. Kuvaajat ---------------------------------------------------------------
 
+def luku(x: float, k: dict, des: int = 2) -> str:
+    """Luku kuvan kielen desimaalimerkillä ja oikealla miinusmerkillä; -0,00 näkyy nollana."""
+    return f"{round(x, des) + 0.0:.{des}f}".replace("-", "−").replace(".", k["desimaali"])
+
+
 def tyyli():
     sns.set_theme(style="white", rc={
         "figure.facecolor": PINTA, "axes.facecolor": PINTA, "savefig.facecolor": PINTA,
         "axes.edgecolor": RUUDUKKO, "axes.labelcolor": TEKSTI2, "text.color": TEKSTI,
         "xtick.color": TEKSTI2, "ytick.color": TEKSTI2, "axes.grid": True, "axes.grid.axis": "y",
         "grid.color": RUUDUKKO, "grid.linewidth": 0.8, "font.size": 10,
-        "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 13,
-        "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 14,
+        "axes.titleweight": "normal", "axes.titlelocation": "left",
     })
 
 
@@ -272,15 +288,17 @@ def kuva_kasvu(hinnat: pd.DataFrame, k: dict):
         loput[i][0] = max(loput[i][0], loput[i - 1][0] + vali)
     for y, t, vari in loput:
         arvo = sata[t].iloc[-1]
-        ax.annotate(k["loppuarvo"].format(nimi=nimet[t], arvo=arvo), xy=(sata.index[-1], y),
-                    xytext=(8, 0), textcoords="offset points", va="center", color=TEKSTI, fontsize=9)
-        ax.plot([sata.index[-1]], [arvo], marker="o", markersize=5, color=vari)
+        # Selitettä ei ole: viivan värinen yhdysviiva vie pisteestä nimeen.
+        ax.annotate(k["loppuarvo"].format(nimi=nimet[t], arvo=arvo), xy=(sata.index[-1], arvo),
+                    xytext=(1.02, y), textcoords=ax.get_yaxis_transform(), va="center",
+                    color=TEKSTI, fontsize=9, annotation_clip=False,
+                    arrowprops=dict(arrowstyle="-", color=vari, linewidth=1, shrinkA=2, shrinkB=0))
+        ax.plot([sata.index[-1]], [arvo], marker="o", markersize=5, color=vari, clip_on=False)
     ax.set_title(k["kasvu_otsikko"])
     ax.set_xlabel("")
     ax.set_ylabel(k["kasvu_y"])
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=5, frameon=False, fontsize=9)
     ax.set_xlim(sata.index[0], sata.index[-1])
-    fig.subplots_adjust(right=0.76, bottom=0.14)
+    fig.subplots_adjust(right=0.76, bottom=0.08, top=0.92)
     fig.savefig(k["kansio"] / "1_kasvu_100e.png", dpi=150)
     plt.close(fig)
 
@@ -299,7 +317,8 @@ def kuva_riski_tuotto(tl: pd.DataFrame, k: dict):
     ax.text(xmax * 0.98, rf + kulma * xmax * 0.98, k["paras_suora"].format(nimi=paras), ha="right",
             va="bottom", color=TEKSTI2, fontsize=8)
     ax.scatter([0], [rf], s=60, color=TEKSTI2, edgecolor=PINTA, linewidth=2, zorder=3)
-    ax.annotate(k["riskiton"].format(rf=rf), (0, rf), xytext=(8, -12), textcoords="offset points",
+    ax.annotate(k["riskiton"].format(rf=luku(rf * 100, k, 1) + k["pros"]), (0, rf),
+                xytext=(8, -12), textcoords="offset points",
                 fontsize=9, color=TEKSTI2)
     koko = 140
     for (_, rivi), vari in zip(tl.iterrows(), VARIT):
@@ -307,7 +326,7 @@ def kuva_riski_tuotto(tl: pd.DataFrame, k: dict):
                    edgecolor=PINTA, linewidth=2, zorder=4)
     for akseli in (ax.xaxis, ax.yaxis):
         akseli.set_major_locator(mtick.MultipleLocator(0.02))
-        akseli.set_major_formatter(mtick.PercentFormatter(1, decimals=0))
+        akseli.set_major_formatter(mtick.PercentFormatter(1, decimals=0, symbol=k["pros"]))
     ax.set_xlim(0, xmax)
     ax.set_xlabel(k["riski_x"])
     ax.set_ylabel(k["riski_y"])
@@ -315,7 +334,7 @@ def kuva_riski_tuotto(tl: pd.DataFrame, k: dict):
     ax.set_title(k["riski_otsikko"].format(a=a.strftime(k["pvm"]), l=l.strftime(k["pvm"])))
     fig.tight_layout()
     ax.set_ylim(ax.get_ylim())  # lukitaan akselit ennen nimikkeiden mittaamista
-    sijoita_nimikkeet(fig, ax, tl, koko)
+    sijoita_nimikkeet(fig, ax, tl, koko, k)
     fig.savefig(k["kansio"] / "2_riski_tuotto.png", dpi=150)
     plt.close(fig)
 
@@ -325,7 +344,7 @@ def _paallekkain(a, b) -> float:
     return max(0, min(a.x1, b.x1) - max(a.x0, b.x0)) * max(0, min(a.y1, b.y1) - max(a.y0, b.y0))
 
 
-def sijoita_nimikkeet(fig, ax, tl: pd.DataFrame, koko: float):
+def sijoita_nimikkeet(fig, ax, tl: pd.DataFrame, koko: float, k: dict):
     """Riski–tuotto-kuvan nimikkeet: kokeillaan kahdeksaa paikkaa pisteen ympärillä ja valitaan
     se, joka peittää vähiten muita pisteitä, jo sijoitettuja nimikkeitä ja kuvan reunoja.
     Muiden rahastojen pisteiden ympärillä on lisäväli, ettei nimike näytä kuuluvan väärälle
@@ -350,7 +369,7 @@ def sijoita_nimikkeet(fig, ax, tl: pd.DataFrame, koko: float):
         esteet += tekstit + nimikkeet
         paras, paras_hinta = None, np.inf
         for dx, dy, ha, va in ehdokkaat:
-            ann = ax.annotate(f"{nimi}\nSharpe {rivi['Sharpe']:.2f}",
+            ann = ax.annotate(f"{nimi}\nSharpe {luku(rivi['Sharpe'], k)}",
                               (rivi["Volatiliteetti"], rivi["Vuosituotto (CAGR)"]),
                               xytext=(dx, dy), textcoords="offset points", ha=ha, va=va,
                               fontsize=9, color=TEKSTI, zorder=5,
@@ -374,8 +393,11 @@ def kuva_korrelaatio(koko: pd.DataFrame, v2022: pd.DataFrame, k: dict):
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
     for ax, kk, otsikko in [(axes[0], koko, k["koko_jakso"]), (axes[1], v2022, k["vuosi_2022"])]:
         kk = kk.rename(index=nimeksi, columns=nimeksi)
+        # Diagonaali (aina 1,00) jätetään pois, jolloin ensimmäinen rivi ja viimeinen sarake tyhjenevät.
+        kk = kk.iloc[1:, :-1]
         maski = np.triu(np.ones_like(kk, dtype=bool), k=1)
-        sns.heatmap(kk, mask=maski, annot=True, fmt=".2f", cmap=cmap, vmin=-1, vmax=1, center=0,
+        sns.heatmap(kk, mask=maski, annot=kk.map(lambda x: luku(x, k)), fmt="",
+                    cmap=cmap, vmin=-1, vmax=1, center=0,
                     square=True, linewidths=2, linecolor=PINTA, cbar=False, ax=ax,
                     annot_kws={"color": TEKSTI, "fontsize": 10})
         ax.set_title(k["korr_otsikko"].format(jakso=otsikko))
@@ -393,7 +415,7 @@ def kuva_arvonlasku(hinnat: pd.DataFrame, k: dict):
     for t, vari in zip(RAHASTOT, VARIT):
         p = hinnat[t]
         ax.plot(p.index, p / p.cummax() - 1, color=vari, linewidth=2, label=k["rahastot"][t])
-    ax.yaxis.set_major_formatter(mtick.PercentFormatter(1, decimals=0))
+    ax.yaxis.set_major_formatter(mtick.PercentFormatter(1, decimals=0, symbol=k["pros"]))
     ax.set_title(k["arvonlasku_otsikko"])
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=5, frameon=False, fontsize=9)
     ax.set_xlim(hinnat.index[0], hinnat.index[-1])
@@ -407,6 +429,11 @@ def kuva_arvonlasku(hinnat: pd.DataFrame, k: dict):
 def main():
     import sys
     sys.stdout.reconfigure(encoding="utf-8")
+    # Vuosi 2022 analysoidaan erikseen, joten jakson pitää alkaa ennen sitä.
+    if ALKUPAIVA >= pd.Timestamp("2021-12-31"):
+        raise SystemExit(f"Jakso alkaa {ALKUPAIVA:%d.%m.%Y}, mutta sen pitää alkaa ennen "
+                         "31.12.2021, koska vuosi 2022 analysoidaan erikseen. Valitse LOPPUPAIVA "
+                         "aikaisintaan 30.12.2026.")
     TULOKSET.mkdir(exist_ok=True)
     for k in KIELET.values():
         k["kansio"].mkdir(parents=True, exist_ok=True)

@@ -169,7 +169,7 @@ in `tulokset/maailman_suurin_lasku.csv`. The script calculates every figure in t
 
 ## Running the analysis
 
-You need Python 3.10 or newer.
+You need Python 3.11 or newer.
 
 Windows (PowerShell or Command Prompt):
 
@@ -187,7 +187,12 @@ python3 -m venv .venv
 .venv/bin/python analyysi.py
 ```
 
-The script downloads prices from 26 Nov 2021 to 26 Nov 2026 from Yahoo Finance and saves
-them to `data/hinnat.csv`, which is not under version control. Yahoo sometimes corrects
-historical data after the fact, which can change the figures in the far decimal places.
-The period can be changed with the `LOPPUPAIVA` constant in `analyysi.py`.
+The first run downloads prices from 26 Nov 2021 to 26 Nov 2026 from Yahoo Finance and
+saves them to `data/hinnat_2021-11-26_2026-11-26.csv`, which is not under version control.
+Later runs use this file, so the figures stay the same. Yahoo sometimes corrects historical
+data after the fact. To get the latest data, delete the file and run the script again; the
+figures can then change in the far decimal places. The period can be changed with the
+`LOPPUPAIVA` constant in `analyysi.py`. It must start before 2022, because 2022 is
+examined separately.
+
+Tests: `.venv\Scripts\python test_analyysi.py` (macOS: `.venv/bin/python test_analyysi.py`).
