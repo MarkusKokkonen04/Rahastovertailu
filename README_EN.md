@@ -5,17 +5,17 @@
 I compared five euro-denominated index funds over five years. The equity funds returned
 7–11% a year, and world, US and European equities were nearly level on a risk-adjusted
 basis (Sharpe 0.58–0.63). Euro area government bonds returned −2.8% a year. When interest
-rates rose in 2022, they fell more than any of the equity funds and did not protect an
+rates rose in 2022, the bonds fell more than any of the equity funds and did not protect an
 equity portfolio.
 
 *Markus Kokkonen, Accounting and Finance student, University of Vaasa ·
-[LinkedIn](https://www.linkedin.com/in/markus-kokkonen/)*
+[LinkedIn](https://www.linkedin.com/in/markus-kokkonen/). A student project, not investment advice.*
 
 ![Growth of a €100 investment in five funds from 26 Nov 2021 to 26 Nov 2026](kuvat/en/1_kasvu_100e.png)
 
-The figures are based on closing prices from 26 Nov 2021 to 26 Nov 2026. The period is
-fixed in the script, so a new run gives the same figures. I compare return, risk,
-risk-adjusted return, drawdowns and correlations, and look at 2022 separately.
+The figures are based on closing prices from 26 Nov 2021 to 26 Nov 2026, and the period
+is fixed in the script. I compare return, risk, risk-adjusted return, drawdowns and
+correlations, and look at 2022 separately.
 
 The code and output files are in Finnish. Charts are in `kuvat/` (English versions in
 `kuvat/en/`) and results in `tulokset/`. Prices are saved to `data/` when the script is
@@ -33,7 +33,7 @@ run (not included in the repository).
 | *Risk-free rate* | Xtrackers EUR Overnight Rate Swap (€STR) | XEON.DE |
 
 All funds trade on the same exchange in the same currency, so these are the returns a
-euro investor actually gets, including the effect of exchange rates.
+euro investor gets, including the effect of exchange rates.
 
 ## Method
 
@@ -89,7 +89,7 @@ Sharpe measures day-to-day swings, Calmar the deepest fall. The US fund's maximu
 shallowest.
 
 The differences (0.58–0.63) are small, though. A Sharpe ratio estimated from five years of
-data is uncertain enough that the ranking should not be trusted too much, and it also
+data is uncertain enough that the ranking should not be trusted too much. The ranking also
 changes from year to year. The US returned the most in 2023 and 2024, but in
 2025 Europe returned 20.5% and the US only 4.7%. Only emerging markets (Sharpe 0.33) and
 government bonds (−0.74) were clearly behind the rest.
@@ -98,9 +98,10 @@ government bonds (−0.74) were clearly behind the rest.
 
 At the start of the period euro area government bond yields were close to zero, and the
 German 10-year yield was negative. Inflation picked up in 2022, and the ECB began raising
-its policy rate in July 2022. Long-term yields rose by about 2.5–3 percentage points
-during the year. When yields rise, the prices of existing bonds fall, and the longer
-their duration, the more they fall. The fund's duration is about 7 years, so the price
+its policy rate in July 2022. The German 10-year yield rose from −0.4% in December 2021
+to 2.1% in December 2022, about 2.5 percentage points. When yields rise, the prices of
+existing bonds fall, and the longer their duration, the more they fall. The fund's
+duration is about 7 years (6.8 years in October 2026), so the price
 effect is roughly 7 × 2.5 pp ≈ −17%. The actual fall was −18.3%. With yields near zero
 there was almost no interest income to cushion the fall.
 
@@ -117,9 +118,9 @@ fall. In 2022 both fell, and their correlation increased (MSCI World and governm
 government bonds, rebalanced monthly) fell 15.3% in 2022, more than the equity fund alone
 (−13.6%).
 
-In spring 2025 it went the other way: while MSCI World fell 21.7% between 19 Feb and
-9 Apr 2025, government bonds fell only 0.4%. So bonds protected the portfolio when stocks were hit by
-a growth or confidence shock, but not when the cause was inflation and rising rates,
+In spring 2025 MSCI World fell 21.7% between 19 Feb and 9 Apr 2025, but government bonds
+fell only 0.4%. So bonds protected the portfolio when stocks were hit by a growth or
+confidence shock, but not when the cause was inflation and rising rates,
 because those weigh on both stocks and bonds. Over the whole period the 60/40 portfolio's
 maximum drawdown was −15.8% (equities −21.7%) and its annual return 5.2% (equities 10.5%).
 Portfolio risk is therefore worth assessing scenario by scenario, especially for an
@@ -128,7 +129,7 @@ inflation and interest rate shock, instead of relying on the average correlation
 ### 4. Is it worth holding an S&P 500 fund alongside MSCI World?
 
 Not for diversification. The correlation of weekly returns is 0.98 both over the whole
-period and in 2022, because about 70% of MSCI World is US stocks. An S&P 500 fund only
+period and in 2022, because about 73% of MSCI World is US stocks. An S&P 500 fund only
 increases the weight of the US and its largest technology companies in the portfolio. It
 makes sense only as a deliberate US overweight, and even then the first decision is how
 large the US weight in the portfolio should be.
@@ -137,25 +138,30 @@ Emerging markets, which are not part of MSCI World, added more diversification i
 period (correlation with MSCI World 0.68), as did Europe (0.76). Europe also did better
 than the US in 2022 (−9.1% vs. −14.3%) and 2025 (20.5% vs. 4.7%).
 
-### 5. What else should you look at when choosing a fund?
+### 5. What is this comparison useful for?
 
-This comparison describes how asset classes and indices behave. It helps when deciding
+The comparison describes how asset classes and indices behave. It helps when deciding
 which asset classes a portfolio holds and in what weights, or when choosing a benchmark
-for a fund. An index ETF is also the alternative an active fund has to beat after fees.
-When choosing a specific fund, it is also worth looking at
-
-- fees, because ongoing charges reduce the return every year
-- how the fund has performed against its benchmark over several different periods,
-  because a single start and end date can give a misleading picture
-- for an index fund, how closely its return tracks the index, because the gap shows the
-  effect of fees and how well the fund is run
-- the fund's size and age, because a small or new fund may be closed and a short track
-  record says little
-- who manages the fund and on what principles it picks its investments
-- how the fund takes sustainability into account, if that matters to the investor.
+for a fund. It is not enough for choosing a specific fund. For that you also need to look
+at fees, how closely the fund tracks its index, and how it has performed against the index
+over several different periods.
 
 *The 60/40 portfolio figures are in `tulokset/salkku_60_40.csv` and the spring 2025 returns
-in `tulokset/maailman_suurin_lasku.csv`. The script calculates every figure in this README.*
+in `tulokset/maailman_suurin_lasku.csv`. The script calculates every fund figure.*
+
+## Sources
+
+- Fund prices: Yahoo Finance, downloaded with the `yfinance` library
+- German 10-year yield (monthly averages): OECD, FRED series
+  [IRLTLT01DEM156N](https://fred.stlouisfed.org/series/IRLTLT01DEM156N)
+- The ECB's first rate hike on
+  [21 Jul 2022](https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.mp220721~53e5bdd317.en.html)
+  and its last on
+  [14 Sep 2023](https://www.ecb.europa.eu/press/pr/date/2023/html/ecb.mp230914~aab39f8c21.en.html)
+- Bond fund duration (6.8 years): iShares Core € Govt Bond UCITS ETF,
+  [fact sheet October 2026](https://www.ishares.com/gls-download/literature/fact-sheet/iega-ishares-core-govt-bond-ucits-etf-fund-fact-sheet-en-gb.pdf)
+- US weight in MSCI World (72.85%):
+  [MSCI World Index fact sheet](https://www.msci.com/documents/10199/255599/msci-world-index.pdf)
 
 ## Limitations
 

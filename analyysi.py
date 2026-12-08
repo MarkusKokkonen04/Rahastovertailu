@@ -119,9 +119,12 @@ def hae_hinnat() -> pd.DataFrame:
         raise RuntimeError(f"Yahoo Finance ei palauttanut hintoja: {', '.join(puuttuvat)}")
     hinnat = hinnat.loc[ALKUPAIVA:LOPPUPAIVA].ffill().dropna()
     if hinnat.index[-1] < LOPPUPAIVA:
-        print(f"Varoitus: data päättyy {hinnat.index[-1]:%d.%m.%Y}, ei {LOPPUPAIVA:%d.%m.%Y}.")
-    DATA.mkdir(exist_ok=True)
-    hinnat.to_csv(tiedosto)
+        # Vajaata dataa ei tallenneta, jotta seuraava ajo hakee puuttuvat päivät.
+        print(f"Varoitus: data päättyy {hinnat.index[-1]:%d.%m.%Y}, ei {LOPPUPAIVA:%d.%m.%Y}. "
+              "Dataa ei tallennettu.")
+    else:
+        DATA.mkdir(exist_ok=True)
+        hinnat.to_csv(tiedosto)
     return hinnat
 
 
@@ -242,8 +245,7 @@ def salkku_vertailu(hinnat: pd.DataFrame) -> pd.DataFrame:
 
 
 def tuotot_maailman_laskussa(hinnat: pd.DataFrame, tl: pd.DataFrame) -> pd.DataFrame:
-    """Rahastojen tuotot MSCI Worldin suurimman arvonlaskun aikana (huipusta pohjaan).
-    Jaksolla 2021–2026 lasku osuu kevääseen 2025 (19.2.–9.4.2025)."""
+    """Rahastojen tuotot MSCI Worldin suurimman arvonlaskun aikana (huipusta pohjaan)."""
     rivi = tl.loc[RAHASTOT["EUNL.DE"]]
     huippu, pohja = pd.Timestamp(rivi["Huippu"]), pd.Timestamp(rivi["Pohja"])
     tuotto = hinnat.loc[pohja, list(RAHASTOT)] / hinnat.loc[huippu, list(RAHASTOT)] - 1
@@ -348,7 +350,7 @@ def sijoita_nimikkeet(fig, ax, tl: pd.DataFrame, koko: float, k: dict):
     """Riski–tuotto-kuvan nimikkeet: kokeillaan kahdeksaa paikkaa pisteen ympärillä ja valitaan
     se, joka peittää vähiten muita pisteitä, jo sijoitettuja nimikkeitä ja kuvan reunoja.
     Muiden rahastojen pisteiden ympärillä on lisäväli, ettei nimike näytä kuuluvan väärälle
-    pisteelle. Data vaihtuu joka ajolla, joten kiinteät säännöt eivät riitä."""
+    pisteelle. Data vaihtuu, kun jakso tai hinnat päivitetään, joten kiinteät säännöt eivät riitä."""
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     alue = fig.bbox
@@ -410,7 +412,7 @@ def kuva_korrelaatio(koko: pd.DataFrame, v2022: pd.DataFrame, k: dict):
 
 
 def kuva_arvonlasku(hinnat: pd.DataFrame, k: dict):
-    """Lisäkuva: kuinka syvällä edellisestä huipusta kukin rahasto on ollut."""
+    """Kuinka syvällä edellisestä huipusta kukin rahasto on ollut."""
     fig, ax = plt.subplots(figsize=(11, 4.5))
     for t, vari in zip(RAHASTOT, VARIT):
         p = hinnat[t]
@@ -429,11 +431,10 @@ def kuva_arvonlasku(hinnat: pd.DataFrame, k: dict):
 def main():
     import sys
     sys.stdout.reconfigure(encoding="utf-8")
-    # Vuosi 2022 analysoidaan erikseen, joten jakson pitää alkaa ennen sitä.
     if ALKUPAIVA >= pd.Timestamp("2021-12-31"):
         raise SystemExit(f"Jakso alkaa {ALKUPAIVA:%d.%m.%Y}, mutta sen pitää alkaa ennen "
                          "31.12.2021, koska vuosi 2022 analysoidaan erikseen. Valitse LOPPUPAIVA "
-                         "aikaisintaan 30.12.2026.")
+                         "viimeistään 30.12.2026.")
     TULOKSET.mkdir(exist_ok=True)
     for k in KIELET.values():
         k["kansio"].mkdir(parents=True, exist_ok=True)

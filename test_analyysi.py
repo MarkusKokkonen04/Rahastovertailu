@@ -25,7 +25,7 @@ def test_salkku_tasapainotetaan_kuukauden_vaihteessa():
     assert np.isclose(arvo.iloc[2], arvo.iloc[1] * 1.1)       # 1.2. tasapainotettu salkku +10 %
 
     # Jos tasapainotus jäisi tekemättä, osakkeen paino olisi 0,9/1,3 ≈ 69 %. Tarkistetaan
-    # painot erottamalla: helmikuussa vain osake nousee.
+    # painot tilanteella, jossa helmikuussa nousee vain osake.
     hinnat[laina] = [100, 100, 100]
     arvo = salkun_arvo(hinnat)
     assert np.isclose(arvo.iloc[2], 1.3 * (0.6 * 1.1 + 0.4))

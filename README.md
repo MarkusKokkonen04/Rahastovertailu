@@ -5,17 +5,17 @@
 Vertailin viittä euromääräistä indeksirahastoa viiden vuoden ajalta. Osakerahastot
 tuottivat 7–11 % vuodessa, ja maailman, USA:n ja Euroopan osakkeet olivat riskiin
 suhteutettuna lähes tasaväkisiä (Sharpe 0,58–0,63). Euroalueen valtionlainat tuottivat
-−2,8 % vuodessa. Kun korot nousivat vuonna 2022, ne laskivat enemmän kuin yksikään
+−2,8 % vuodessa. Kun korot nousivat vuonna 2022, lainat laskivat enemmän kuin yksikään
 osakerahasto eivätkä suojanneet osakesalkkua.
 
 *Markus Kokkonen, laskentatoimen ja rahoituksen opiskelija, Vaasan yliopisto ·
-[LinkedIn](https://www.linkedin.com/in/markus-kokkonen/)*
+[LinkedIn](https://www.linkedin.com/in/markus-kokkonen/). Opiskeluprojekti, ei sijoitusneuvontaa.*
 
 ![100 euron sijoituksen kasvu viidessä rahastossa 26.11.2021–26.11.2026](kuvat/1_kasvu_100e.png)
 
-Luvut perustuvat päätöskursseihin 26.11.2021–26.11.2026. Jakso on lukittu skriptiin,
-joten uusi ajo antaa samat luvut. Vertailen tuottoa, riskiä, riskikorjattua tuottoa,
-arvonlaskuja ja korrelaatioita, ja vuotta 2022 tarkastelen erikseen.
+Luvut perustuvat päätöskursseihin 26.11.2021–26.11.2026, ja jakso on lukittu skriptiin.
+Vertailen tuottoa, riskiä, riskikorjattua tuottoa, arvonlaskuja ja korrelaatioita, ja
+vuotta 2022 tarkastelen erikseen.
 
 ## Vertailtavat rahastot
 
@@ -93,9 +93,10 @@ kehittyvät markkinat (Sharpe 0,33) ja valtionlainat (−0,74).
 
 Jakson alussa euroalueen valtionlainojen korot olivat lähellä nollaa, ja Saksan 10 vuoden
 korko oli negatiivinen. Inflaatio kiihtyi vuonna 2022, ja EKP nosti ohjauskorkoa
-heinäkuusta 2022 alkaen. Pitkät korot nousivat vuoden aikana noin 2,5–3
-prosenttiyksikköä. Kun korot nousevat, olemassa olevien lainojen hinnat laskevat sitä
-enemmän, mitä pidempi niiden duration on. Rahaston duration on noin 7 vuotta, joten
+heinäkuusta 2022 alkaen. Saksan 10 vuoden korko nousi −0,4 %:sta joulukuussa 2021
+2,1 %:iin joulukuussa 2022 eli noin 2,5 prosenttiyksikköä. Kun korot nousevat, olemassa
+olevien lainojen hinnat laskevat sitä enemmän, mitä pidempi niiden duration on. Rahaston
+duration on noin 7 vuotta (6,8 vuotta lokakuussa 2026), joten
 hintavaikutus on karkeasti 7 × 2,5 %-yks. ≈ −17 %. Toteutunut lasku oli −18,3 %.
 Nollan tuntumassa ollut korko ei kerryttänyt korkotuloa, joka olisi pehmentänyt laskua.
 
@@ -112,8 +113,8 @@ valtionlainat 0,23 koko jaksolla, 0,32 vuonna 2022). Kuukausittain tasapainotett
 60/40-salkku (60 % MSCI World, 40 % valtionlainat) laski vuonna 2022 −15,3 % eli enemmän
 kuin pelkkä osakerahasto (−13,6 %).
 
-Keväällä 2025 kävi toisin. Kun MSCI World laski 19.2.–9.4.2025 −21,7 %, valtionlainat
-laskivat vain −0,4 %. Lainat suojasivat siis, kun osakkeita kaatoi kasvu- tai
+Keväällä 2025 MSCI World laski 19.2.–9.4.2025 −21,7 %, mutta valtionlainat laskivat
+vain −0,4 %. Lainat suojasivat siis, kun osakkeita kaatoi kasvu- tai
 luottamusshokki, mutta eivät silloin, kun syynä olivat inflaatio ja nousevat korot,
 koska ne painavat sekä osakkeita että lainoja. Koko jaksolla 60/40-salkun suurin
 arvonlasku oli −15,8 % (osakkeilla −21,7 %) ja vuosituotto 5,2 % (osakkeilla 10,5 %).
@@ -123,7 +124,7 @@ korkoshokin varalta, eikä pelkän keskimääräisen korrelaation perusteella.
 ### 4. Kannattaako MSCI Worldin rinnalle ottaa S&P 500 -rahasto?
 
 Hajautuksen vuoksi ei kannata. Viikkotuottojen korrelaatio on 0,98 sekä koko jaksolla
-että vuonna 2022, koska MSCI Worldista noin 70 % on Yhdysvaltoja. S&P 500 -rahasto vain
+että vuonna 2022, koska MSCI Worldista noin 73 % on Yhdysvaltoja. S&P 500 -rahasto vain
 kasvattaa USA:n ja sen suurimpien teknologiayhtiöiden painoa salkussa. Lisäys on
 perusteltu vain, jos USA:ta halutaan tietoisesti ylipainottaa, ja silloinkin kannattaa
 ensin päättää, kuinka suuri USA:n paino salkussa saa olla.
@@ -132,25 +133,31 @@ Kehittyvät markkinat, jotka eivät sisälly MSCI Worldiin, toivat tällä jakso
 hajautusta (korrelaatio MSCI Worldiin 0,68), samoin Eurooppa (0,76). Eurooppa myös
 pärjäsi USA:ta paremmin vuosina 2022 (−9,1 % ja −14,3 %) ja 2025 (20,5 % ja 4,7 %).
 
-### 5. Mitä muuta rahastoa valittaessa pitäisi katsoa?
+### 5. Mihin vertailusta on apua?
 
-Tämä vertailu kuvaa omaisuusluokkien ja indeksien käyttäytymistä. Siitä on apua, kun
-päätetään salkun omaisuusluokista ja niiden painoista tai valitaan rahastolle
-vertailuindeksi. Indeksi-ETF on myös vaihtoehto, joka aktiivisen rahaston pitää voittaa
-kulujen jälkeen. Yksittäistä rahastoa valittaessa kannattaa lisäksi katsoa
-
-- kuluja, koska juoksevat kulut vähentävät tuottoa joka vuosi
-- miten rahasto on pärjännyt vertailuindeksiinsä nähden useilla eri jaksoilla, koska
-  yksi alku- ja loppupäivä voi antaa väärän kuvan
-- indeksirahastolla sitä, kuinka tarkasti sen tuotto seuraa indeksiä, koska ero
-  kertoo kulujen ja rahaston toteutuksen vaikutuksesta
-- rahaston kokoa ja ikää, koska pieni tai uusi rahasto voidaan lakkauttaa ja lyhyestä
-  historiasta on vaikea päätellä mitään
-- kuka rahastoa hoitaa ja millä periaatteilla se valitsee sijoituksensa
-- miten rahasto huomioi vastuullisuuden, jos se on sijoittajalle tärkeää.
+Vertailu kuvaa omaisuusluokkien ja indeksien käyttäytymistä. Siitä on apua, kun päätetään
+salkun omaisuusluokista ja niiden painoista tai valitaan rahastolle vertailuindeksi.
+Yksittäisen rahaston valintaan se ei riitä. Silloin pitää katsoa myös kuluja, sitä,
+kuinka tarkasti rahasto seuraa indeksiään, ja miten se on pärjännyt indeksiin nähden
+useilla eri jaksoilla.
 
 *60/40-salkun luvut ovat tiedostossa `tulokset/salkku_60_40.csv` ja kevään 2025 tuotot
-tiedostossa `tulokset/maailman_suurin_lasku.csv`. Skripti laskee kaikki README:n luvut.*
+tiedostossa `tulokset/maailman_suurin_lasku.csv`. Skripti laskee kaikki rahastojen
+tunnusluvut.*
+
+## Lähteet
+
+- Rahastojen hinnat: Yahoo Finance, haettu `yfinance`-kirjastolla
+- Saksan 10 vuoden korko (kuukausikeskiarvot): OECD, FRED-sarja
+  [IRLTLT01DEM156N](https://fred.stlouisfed.org/series/IRLTLT01DEM156N)
+- EKP:n ensimmäinen koronnosto
+  [21.7.2022](https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.mp220721~53e5bdd317.en.html)
+  ja viimeinen
+  [14.9.2023](https://www.ecb.europa.eu/press/pr/date/2023/html/ecb.mp230914~aab39f8c21.en.html)
+- Lainarahaston duration (6,8 vuotta): iShares Core € Govt Bond UCITS ETF,
+  [rahastoesite lokakuu 2026](https://www.ishares.com/gls-download/literature/fact-sheet/iega-ishares-core-govt-bond-ucits-etf-fund-fact-sheet-en-gb.pdf)
+- Yhdysvaltojen paino MSCI Worldissa (72,85 %):
+  [MSCI World Index -esite](https://www.msci.com/documents/10199/255599/msci-world-index.pdf)
 
 ## Rajoitukset
 
